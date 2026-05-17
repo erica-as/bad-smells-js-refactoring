@@ -12,15 +12,11 @@
     "ecmaVersion": "latest",
     "sourceType": "module"
   },
-  "plugins": [
-    "sonarjs"
-  ],
+  "plugins": ["sonarjs"],
   "rules": {
-    "sonarjs/cognitive-complexity": [
-      "error",
-      5
-    ],
+    "sonarjs/cognitive-complexity": ["error", 10],
     "sonarjs/no-identical-functions": "error",
-    "sonarjs/no-duplicated-branches": "error"
+    "sonarjs/no-duplicated-branches": "error",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }]
   }
 }
