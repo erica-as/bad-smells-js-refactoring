@@ -1,3 +1,7 @@
+// Limites de negócio
+const ADMIN_PRIORITY_LIMIT = 1000;
+const USER_VISIBLE_MAX = 500;
+
 // Estratégia de formatação: interface comum para CSV e HTML
 
 class CSVReportFormatter {
@@ -61,13 +65,13 @@ export class ReportGenerator {
 
     for (const item of items) {
       if (user.role === 'ADMIN') {
-        if (item.value > 1000) {
+        if (item.value > ADMIN_PRIORITY_LIMIT) {
           item.priority = true;
         }
         output += formatter.formatItem(item, user);
         total += item.value;
       } else if (user.role === 'USER') {
-        if (item.value <= 500) {
+        if (item.value <= USER_VISIBLE_MAX) {
           output += formatter.formatItem(item, user);
           total += item.value;
         }
