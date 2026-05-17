@@ -52,6 +52,21 @@ function createFormatter(type) {
   return factory();
 }
 
+// Verifica se o item deve aparecer para o usuário
+function shouldShowItem(item, user) {
+  if (user.role === 'ADMIN') return true;
+  return user.role === 'USER' && item.value <= USER_VISIBLE_MAX;
+}
+
+// Marca itens de alto valor como prioritários para admins
+function markPriority(item, user) {
+  const result = { ...item };
+  if (user.role === 'ADMIN' && result.value > ADMIN_PRIORITY_LIMIT) {
+    result.priority = true;
+  }
+  return result;
+}
+
 // Classe principal
 export class ReportGenerator {
   constructor(database) {
@@ -63,19 +78,12 @@ export class ReportGenerator {
     let output = formatter.header(user);
     let total = 0;
 
-    for (const item of items) {
-      if (user.role === 'ADMIN') {
-        if (item.value > ADMIN_PRIORITY_LIMIT) {
-          item.priority = true;
-        }
-        output += formatter.formatItem(item, user);
-        total += item.value;
-      } else if (user.role === 'USER') {
-        if (item.value <= USER_VISIBLE_MAX) {
-          output += formatter.formatItem(item, user);
-          total += item.value;
-        }
-      }
+    for (const raw of items) {
+      if (!shouldShowItem(raw, user)) continue;
+
+      const processed = markPriority(raw, user);
+      output += formatter.formatItem(processed, user);
+      total += processed.value;
     }
 
     output += formatter.footer(total);
